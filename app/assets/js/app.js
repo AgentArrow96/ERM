@@ -124,7 +124,8 @@
             initVisuals(sec);
             if (sec.id === 'sec-home') updateProgressDashboard();
         }
-        function ML_PAGE(id, html) {
+        function ML_PAGE(id, html, diagrams) {
+            if (diagrams) window.ML_DIAGRAMS = Object.assign(window.ML_DIAGRAMS || {}, diagrams);
             const sec = document.getElementById('sec-' + id); if (!sec) return;
             sec.innerHTML = html;
             sec.dataset.loaded = '1';
@@ -183,12 +184,17 @@
         function resetProgress() { if (!confirm('Reset learned status and best quiz scores?')) return; try { localStorage.removeItem('ermStudyProgress'); } catch (e) { } updateProgressDashboard(); }
         function updateProgressDashboard() {
             const p = getProgress();
-            for (let n = 1; n <= 4; n++) {
+            for (let n = 1; n <= 11; n++) {
                 const x = p[n] || { learned: false, best: 0 }; const pct = Math.round(((x.learned ? 1 : 0) + (x.best >= 80 ? 1 : 0)) / 2 * 100);
                 const status = document.getElementById('status-m' + n), best = document.getElementById('best-m' + n), fill = document.getElementById('progress-m' + n);
                 if (status) status.textContent = x.learned ? 'Learned' : 'Not learned'; if (best) best.textContent = 'Best: ' + (x.best || 0) + '%'; if (fill) fill.style.width = pct + '%';
                 const hard = document.getElementById('hard-m' + n); if (hard) hard.textContent = x.hard != null ? 'Difficult best: ' + x.hard + '%' : 'Difficult mode: not tried';
             }
+        }
+        function inTopicRange(module, sel) {
+            if (sel === 'all') return true;
+            const r = /^(\d+)-(\d+)$/.exec(sel);
+            return r ? module >= Number(r[1]) && module <= Number(r[2]) : String(module) === sel;
         }
         function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
         function launchModuleQuiz(n, mode) {
@@ -211,7 +217,7 @@
             const mod = document.getElementById('quiz-module').value, count = document.getElementById('quiz-count').value, order = document.getElementById('quiz-order').value;
             if (!custom) quizMode = document.getElementById('quiz-mode').value;
             const hard = quizMode !== 'standard';
-            let pool = custom ? [...custom] : (hard ? DIFFICULT_BANK : QUESTION_BANK).filter(q => (mod === 'all' || String(q.module) === mod) && (quizMode !== 'extensions' || q.ext));
+            let pool = custom ? [...custom] : (hard ? DIFFICULT_BANK : QUESTION_BANK).filter(q => inTopicRange(q.module, mod) && (quizMode !== 'extensions' || q.ext));
             if (hard) {
                 if (count !== 'all' && !custom) pool = shuffle(pool).slice(0, Number(count));
                 pool = bloomOrder(pool, order === 'shuffle' || !!custom);

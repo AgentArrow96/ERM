@@ -121,6 +121,11 @@
             margin: 12px 8px 7px;
         }
 
+        .nav-group-label {
+            color: #94a3b8;
+            margin-top: 18px;
+        }
+
         .nav-btn {
             width: 100%;
             border: 0;
@@ -2484,4 +2489,39 @@
         .accent-exam { --accent: #d97706; }
         .bg-exam { background: #d97706; }
         .fg-exam { color: #d97706; }
+        .theme-l5 { --accent: #0d9488; --soft: #f0fdfa; }
+        .accent-l5 { --accent: #0d9488; }
+        .bg-l5 { background: #0d9488; }
+        .fg-l5 { color: #0d9488; }
+        .theme-l6 { --accent: #7c3aed; --soft: #f5f3ff; }
+        .accent-l6 { --accent: #7c3aed; }
+        .bg-l6 { background: #7c3aed; }
+        .fg-l6 { color: #7c3aed; }
+        .theme-l7 { --accent: #ea580c; --soft: #fff7ed; }
+        .accent-l7 { --accent: #ea580c; }
+        .bg-l7 { background: #ea580c; }
+        .fg-l7 { color: #ea580c; }
+        .theme-l8 { --accent: #0891b2; --soft: #ecfeff; }
+        .accent-l8 { --accent: #0891b2; }
+        .bg-l8 { background: #0891b2; }
+        .fg-l8 { color: #0891b2; }
+        .theme-l9 { --accent: #c026d3; --soft: #fdf4ff; }
+        .accent-l9 { --accent: #c026d3; }
+        .bg-l9 { background: #c026d3; }
+        .fg-l9 { color: #c026d3; }
+        .theme-l10 { --accent: #059669; --soft: #ecfdf5; }
+        .accent-l10 { --accent: #059669; }
+        .bg-l10 { background: #059669; }
+        .fg-l10 { color: #059669; }
+        .theme-l11 { --accent: #475569; --soft: #f8fafc; }
+        .accent-l11 { --accent: #475569; }
+        .bg-l11 { background: #475569; }
+        .fg-l11 { color: #475569; }
         .fg-gold { color: #fbbf24; }
+        .nav-l5.active { background: #0d9488; }
+        .nav-l6.active { background: #7c3aed; }
+        .nav-l7.active { background: #ea580c; }
+        .nav-l8.active { background: #0891b2; }
+        .nav-l9.active { background: #c026d3; }
+        .nav-l10.active { background: #059669; }
+        .nav-l11.active { background: #475569; }
