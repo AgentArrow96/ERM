@@ -57,12 +57,17 @@
         document.addEventListener('click', e => { const f = e.target.closest('.vis-sketch'); if (f) openDiagram(f); });
 
         // Event wiring
+        // The Tutorial Answers tab is for local use only: it is never committed, so it is hidden and never fetched on the hosted site.
+        const IS_LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
+        const LOCAL_ONLY = ['tutorial'];
+        if (IS_LOCAL) document.documentElement.classList.add('is-local');
         const ACTIONS = {
             print: () => window.print(), 'reset-progress': () => resetProgress(), 'start-quiz': () => startQuiz(), retry: () => retryMistakes(),
-            'toggle-sidebar': () => toggleSidebar(), contents: () => jumpToContents(), submit: () => submitAnswer(), next: () => nextQuestion()
+            'toggle-sidebar': () => toggleSidebar(), contents: () => jumpToContents(), submit: () => submitAnswer(), next: () => nextQuestion(),
+            'ta-open': () => taToggle('.ta-topic', true), 'ta-close': () => taToggle('.ta-topic', false), 'ta-show': () => taToggle('.ta-ans', true), 'ta-hide': () => taToggle('.ta-ans', false)
         };
         document.addEventListener('click', e => {
-            const el = e.target.closest('[data-nav],[data-reveal],[data-tab],[data-jump],[data-toc],[data-sections],[data-quiz],[data-learned],[data-option],[data-action]');
+            const el = e.target.closest('[data-nav],[data-reveal],[data-tab],[data-jump],[data-pdf-go],[data-toc],[data-sections],[data-quiz],[data-learned],[data-option],[data-action]');
             if (!el) return;
             const d = el.dataset;
             if (d.nav) navTo(d.nav);
@@ -70,6 +75,7 @@
             else if (d.tab) switchConcept(d.tab, d.panel, el);
             else if (d.toc) tocGo(el, d.toc);
             else if (d.jump) jumpTo(d.jump);
+            else if (d.pdfGo) showPdf(d.pdfGo, el);
             else if (d.sections) toggleSections(el, d.sections === 'open');
             else if (d.quiz) launchModuleQuiz(Number(d.quiz), d.quizMode);
             else if (d.learned) markLearned(Number(d.learned));
@@ -89,6 +95,15 @@
         }
 
         // Section list
+        // Tutorial Answers: move the PDF viewer to a page, and open or close every topic or answer
+        function showPdf(page, from) {
+            const sec = from && from.closest('.page-section'), box = (sec && sec.querySelector('[data-pdf-box]')) || document.getElementById('ta-viewer'), old = box && box.querySelector('iframe');
+            if (!old) return;
+            const fresh = old.cloneNode(); fresh.src = old.dataset.pdf + '#page=' + page + '&view=FitH';
+            old.replaceWith(fresh);
+            box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function taToggle(sel, open) { document.querySelectorAll('#sec-tutorial ' + sel).forEach(d => d.open = open); }
         function tocGo(btn, id) { const p = btn.closest('details.toc-panel'); if (p) p.open = false; jumpTo(id); }
         function tocFilter(inp) {
             const q = inp.value.trim().toLowerCase(), list = inp.parentElement.querySelector('.toc-list');
@@ -134,7 +149,7 @@
         }
         function loadPage(id) {
             const sec = document.getElementById('sec-' + id);
-            if (!sec) return Promise.resolve();
+            if (!sec || (!IS_LOCAL && LOCAL_ONLY.includes(id))) return Promise.resolve();
             if (sec.dataset.loaded) return Promise.resolve(sec);
             if (!pageLoads[id]) pageLoads[id] = new Promise(resolve => {
                 pageReady[id] = () => resolve(sec);
@@ -154,6 +169,7 @@
         }
 
         function navTo(page) {
+            if (!IS_LOCAL && LOCAL_ONLY.includes(page)) page = 'home';
             document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
             const target = document.getElementById('sec-' + page);
             if (target) { target.classList.remove('hidden'); fitMath(target); }
