@@ -67,7 +67,7 @@
             'ta-open': () => taToggle('.ta-topic', true), 'ta-close': () => taToggle('.ta-topic', false), 'ta-show': () => taToggle('.ta-ans', true), 'ta-hide': () => taToggle('.ta-ans', false)
         };
         document.addEventListener('click', e => {
-            const el = e.target.closest('[data-nav],[data-reveal],[data-tab],[data-jump],[data-pdf-go],[data-toc],[data-sections],[data-quiz],[data-learned],[data-option],[data-action]');
+            const el = e.target.closest('[data-nav],[data-reveal],[data-tab],[data-jump],[data-pdf-go],[data-go],[data-toc],[data-sections],[data-quiz],[data-learned],[data-option],[data-action]');
             if (!el) return;
             const d = el.dataset;
             if (d.nav) navTo(d.nav);
@@ -76,6 +76,7 @@
             else if (d.toc) tocGo(el, d.toc);
             else if (d.jump) jumpTo(d.jump);
             else if (d.pdfGo) showPdf(d.pdfGo, el);
+            else if (d.go) { const [pg, id] = d.go.split('#'); navTo(pg).then(() => { if (id) setTimeout(() => jumpTo(id), 60); }); }
             else if (d.sections) toggleSections(el, d.sections === 'open');
             else if (d.quiz) launchModuleQuiz(Number(d.quiz), d.quizMode);
             else if (d.learned) markLearned(Number(d.learned));
