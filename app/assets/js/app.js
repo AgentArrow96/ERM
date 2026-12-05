@@ -57,9 +57,9 @@
         document.addEventListener('click', e => { const f = e.target.closest('.vis-sketch'); if (f) openDiagram(f); });
 
         // Event wiring
-        // The Tutorial Answers tab is for local use only: it is never committed, so it is hidden and never fetched on the hosted site.
+        // Content marked .local-only (the "Open the original paper" buttons, which point at PDFs that are not published) shows only when the site is opened locally.
         const IS_LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
-        const LOCAL_ONLY = ['tutorial'];
+        const LOCAL_ONLY = [];
         if (IS_LOCAL) document.documentElement.classList.add('is-local');
         const ACTIONS = {
             print: () => window.print(), 'reset-progress': () => resetProgress(), 'start-quiz': () => startQuiz(), retry: () => retryMistakes(),
@@ -82,8 +82,41 @@
             else if (d.option) selectOption(d.option);
             else if (ACTIONS[d.action]) ACTIONS[d.action]();
         });
+        // Practice Questions: show or hide every model answer in one paper
+        document.addEventListener('click', e => {
+            const b = e.target.closest('[data-py]'); if (!b) return;
+            const paper = b.closest('.py-paper'); if (!paper) return;
+            paper.querySelectorAll('details.py-ans').forEach(d => d.open = b.dataset.py === 'show');
+        });
         document.addEventListener('input', e => { if (e.target.matches('.toc-search')) tocFilter(e.target); });
         document.addEventListener('change', e => { if (e.target.id === 'quiz-mode') updateModeNote(); });
+
+        // Formula Sheet: topic chips, search and recall mode
+        function ffApply() {
+            const sec = document.getElementById('sec-formulas'); if (!sec) return;
+            const chip = sec.querySelector('.ff-chip.on'), ch = chip ? chip.dataset.ffChip : 'all';
+            const q = (sec.querySelector('#ff-search').value || '').trim().toLowerCase();
+            const inCh = el => ch === 'all' || el.dataset.ffCh.split(' ').includes(ch);
+            let shown = 0;
+            sec.querySelectorAll('.ff-card').forEach(c => { const hit = inCh(c) && (!q || c.dataset.ffText.includes(q)); c.hidden = !hit; if (hit) shown++; });
+            sec.querySelectorAll('.ff-tier').forEach(t => { t.hidden = !t.querySelector('.ff-card:not([hidden])'); });
+            sec.querySelectorAll('.ff-table tbody tr').forEach(r => { r.hidden = !inCh(r); });
+            sec.querySelector('.ff-empty').hidden = shown > 0;
+        }
+        document.addEventListener('click', e => {
+            const chip = e.target.closest('[data-ff-chip]');
+            if (chip) { chip.parentElement.querySelectorAll('.ff-chip').forEach(b => b.classList.toggle('on', b === chip)); ffApply(); return; }
+            const rec = e.target.closest('[data-ff-recall]');
+            if (rec) {
+                const sec = document.getElementById('sec-formulas'), on = sec.classList.toggle('ff-recall-on');
+                rec.setAttribute('aria-pressed', String(on)); rec.textContent = on ? 'Recall mode: on' : 'Recall mode';
+                sec.querySelectorAll('.ff-base.shown, .ff-tbase.shown').forEach(b => b.classList.remove('shown'));
+                return;
+            }
+            const base = e.target.closest('.ff-base, .ff-tbase');
+            if (base && base.closest('.ff-recall-on')) base.classList.toggle('shown');
+        });
+        document.addEventListener('input', e => { if (e.target.id === 'ff-search') ffApply(); });
 
         // Diagrams
         function fillDiagrams(root) {
