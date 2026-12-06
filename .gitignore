@@ -1,0 +1,8 @@
+# The tutorial-answers and FE-revision PDFs are shown only when the site is opened locally, never on GitHub Pages
+app/assets/pdf/ERM_Tutorial_Answers.pdf
+app/assets/pdf/ERM_Final_Exam_Revision.pdf
+.env.example
+.env
+# The source folder for the Video Library; the published copies are in app/assets/video/
+lecture_videos/
+videos/

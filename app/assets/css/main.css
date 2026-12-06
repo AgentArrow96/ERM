@@ -2833,6 +2833,20 @@
 @media (max-width: 1100px) { .hw { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .hw-col { padding: 16px; border-radius: 15px; } .hw-row { grid-template-columns: 1fr; } }
 
+/* Video Library */
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 18px; }
+.video-card { max-width: 680px; background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid var(--accent); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.video-frame { position: relative; aspect-ratio: 16 / 9; background: #0f172a; }
+.video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; background: #0f172a; }
+.video-meta { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.video-tag { color: var(--accent); font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.video-meta h3 { margin: 0; color: #0f172a; font-size: 16px; line-height: 1.35; }
+.video-meta p { margin: 0; color: #64748b; font-size: 12.5px; }
+.video-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: auto; padding-top: 8px; }
+html.is-local .hosted-only { display: none !important; }
+.video-focus { border-color: #fcd34d; box-shadow: 0 6px 18px rgba(217, 119, 6, .12); }
+.video-focus .video-tag { display: inline-block; align-self: flex-start; background: #d97706; color: #fff; border-radius: 999px; padding: 3px 11px; }
+
         /* Helper classes (generated from former inline styles) */
         .ta-r { text-align: right; }
         .ta-c { text-align: center; }
