@@ -133,6 +133,7 @@
         function showPdf(page, from) {
             const sec = from && from.closest('.page-section'), box = (sec && sec.querySelector('[data-pdf-box]')) || document.getElementById('ta-viewer'), old = box && box.querySelector('iframe');
             if (!old) return;
+            if (box.tagName === 'DETAILS') box.open = true;
             const fresh = old.cloneNode(); fresh.src = old.dataset.pdf + '#page=' + page + '&view=FitH';
             old.replaceWith(fresh);
             box.scrollIntoView({ behavior: 'smooth', block: 'start' });
